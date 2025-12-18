@@ -94,40 +94,38 @@ for message in st.session_state.messages:
 
 # user input
 if prompt := st.chat_input("Enter a message:"):
-    if not api_key:
-        st.warning("Please enter your API key for Groq.")
+  
+    
+    st.session_state.messages.append(
+        {
+            "role": "user",
+            "content": f"{prompt}"
+        }
+    )
 
-    else:
-        st.session_state.messages.append(
-            {
-                "role": "user",
-                "content": f"{prompt}"
-            }
-        )
+    with st.chat_message("user"):
+        st.markdown(prompt)
 
-        with st.chat_message("user"):
-            st.markdown(prompt)
+    # get response from chatbot
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            try:
+                response = st.session_state.llm_app.chat(
+                    prompt
+                )
 
-        # get response from chatbot
-        with st.chat_message("assistant"):
-            with st.spinner("Thinking..."):
-                try:
-                    response = st.session_state.llm_app.chat(
-                        prompt
-                    )
-
-                    st.markdown(response)
-                    st.session_state.messages.append(
-                        {
-                            "role": "assistant",
-                            "content": f"{response}"
-                        }
-                    )
-                except Exception as e:
-                    st.error(f"Error generating response: {e}")
-                    st.session_state.messages.append(
-                        {
-                            "role": "assistant",
-                        }
-                    )
+                st.markdown(response)
+                st.session_state.messages.append(
+                    {
+                        "role": "assistant",
+                        "content": f"{response}"
+                    }
+                )
+            except Exception as e:
+                st.error(f"Error generating response: {e}")
+                st.session_state.messages.append(
+                    {
+                        "role": "assistant",
+                    }
+                )
 
